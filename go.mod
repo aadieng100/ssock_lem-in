@@ -1,3 +1,3 @@
-module lem-in
+module LemIn
 
 go 1.19

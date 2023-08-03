@@ -38,11 +38,19 @@ func main() {
 	var rooms []Room
 	var tunnels []Tunnel
 
+	var Start bool
+	var End bool
+
 	for scanner.Scan() {
 		line := scanner.Text()
 
-		if line == "##start" || line == "##end" {
-			// Ignorer ces lignes car nous traitons déjà les pièces
+		if line == "##start" {
+			Start = true
+			continue
+		}
+
+		if line == "##end" {
+			End = true
 			continue
 		}
 
@@ -59,21 +67,17 @@ func main() {
 			}
 		} else {
 			parts := strings.Split(line, " ")
-			if len(parts) == 3 {
+			if len(parts) == 1 {
+				// Cette ligne contient le nom d'une pièce
 				roomName := parts[0]
-				isStart := false
-				isEnd := false
-				if parts[1] == "##start" {
-					isStart = true
-				} else if parts[1] == "##end" {
-					isEnd = true
-				}
-
 				rooms = append(rooms, Room{
 					Name:    roomName,
-					IsStart: isStart,
-					IsEnd:   isEnd,
+					IsStart: Start,
+					IsEnd:   End,
 				})
+				
+				Start = false
+				End = false
 			} else if len(parts) > 1 {
 				// Cette ligne contient un tunnel
 				tunnelRooms := parts

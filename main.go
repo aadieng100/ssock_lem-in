@@ -50,6 +50,7 @@ func main() {
 		if strings.HasPrefix(line, "#") {
 			continue // Ignorer les commentaires
 		}
+
 		if antsCount == 0 {
 			antsCount, err = strconv.Atoi(line)
 			if err != nil {
@@ -62,9 +63,9 @@ func main() {
 				roomName := parts[0]
 				isStart := false
 				isEnd := false
-				if strings.HasPrefix(parts[1], "##start") {
+				if parts[1] == "##start" {
 					isStart = true
-				} else if strings.HasPrefix(parts[1], "##end") {
+				} else if parts[1] == "##end" {
 					isEnd = true
 				}
 
@@ -91,11 +92,11 @@ func main() {
 
 	// Afficher les informations extraites pour validation
 	fmt.Println("Nombre de fourmis:", antsCount)
-//	fmt.Println("Pièces:")
+	
 	for _, room := range rooms {
 		fmt.Printf("%s (Départ: %v, Arrivée: %v)\n", room.Name, room.IsStart, room.IsEnd)
 	}
-//	fmt.Println("Tunnels:")
+	
 	for _, tunnel := range tunnels {
 		fmt.Printf("Pièces du tunnel: %v\n", tunnel.Rooms)
 	}

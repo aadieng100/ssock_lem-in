@@ -16,6 +16,11 @@ type Room struct {
 type Link struct {
 	Room1, Room2 string
 }
+type Path struct{
+	Rooms[]string
+}
+
+
 
 func ReadFile(file *os.File) (int, []Room, []Link, error) {
 	var numAnts int
@@ -50,7 +55,6 @@ func ReadFile(file *os.File) (int, []Room, []Link, error) {
 			continue
 		}
 
-
 		if strings.HasPrefix(line, "##") {
 			if line == "##start" || line == "##end" {
 				if scanner.Scan() {
@@ -70,19 +74,16 @@ func ReadFile(file *os.File) (int, []Room, []Link, error) {
 							return 0, nil, nil, fmt.Errorf("erreur : plusieurs salles de départ définies")
 						}
 						startRoomFound = true
-						rooms = append(rooms, Room{Name: roomData[1], X: x, Y: y}) // Utiliser roomData[1] comme nom de salle
+						rooms = append(rooms, Room{Name: roomData[1], X: x, Y: y})
 						fmt.Println("Salle de départ :", roomData[1], x, ",", y)
 					} else if roomData[0] == "##end" {
 						if endRoomFound {
 							return 0, nil, nil, fmt.Errorf("erreur : plusieurs salles de fin définies")
 						}
 						endRoomFound = true
-						rooms = append(rooms, Room{Name: roomData[1], X: x, Y: y}) // Utiliser roomData[1] comme nom de salle
+						rooms = append(rooms, Room{Name: roomData[1], X: x, Y: y})
 						fmt.Println("Salle d'arrivée :", roomData[1], x, ",", y)
 					}
-						// } else {
-					// 	return 0, nil, nil, fmt.Errorf("erreur : commande invalide : %s", roomData[0])
-					// }
 				} else {
 					return 0, nil, nil, fmt.Errorf("erreur : format de données invalide pour la salle de départ ou d'arrivée")
 				}
@@ -93,40 +94,46 @@ func ReadFile(file *os.File) (int, []Room, []Link, error) {
 		} else {
 			if strings.Contains(line, "-") {
 				// Process links
-				linkPart := strings.Split(line, "-")
-				if len(linkPart) != 2 || linkPart[0] == linkPart[1] || linkPart[1] == "" || linkPart[0] == "" {
-					return 0, nil, nil, fmt.Errorf("erreur : format invalid for the link : %s", line)
+				link, err := processLink(line, rooms)
+				if err != nil {
+					return 0, nil, nil, err
 				}
-
-				link := Link{Room1: linkPart[0], Room2: linkPart[1]}
 				links = append(links, link)
-			} else {
-				// Process room data
-				roomData := strings.Fields(line)
-				if len(roomData) != 3 {
-					return 0, nil, nil, fmt.Errorf("erreur : format invalid : %s", line)
-				}
-				x, errX := strconv.Atoi(roomData[1])
-				y, errY := strconv.Atoi(roomData[2])
-				if errX != nil || errY != nil {
-					return 0, nil, nil, fmt.Errorf("erreur : coordonates invalid: %s", line)
-				}
-				if roomData[0] != "##start" && roomData[0] != "##end" {
-					rooms = append(rooms, Room{Name: roomData[0], X: x, Y: y})
-				}
-				if strings.HasPrefix(roomData[0], "l") {
-					return 0, nil, nil, fmt.Errorf("erreur : le nom de salle ne peut pas commencer par 'l' : %s", line)
-				}
 			}
 		}
-		//startRoomFound = false
+		
 	}
 	if start != 1 || end != 1 {
-
-		return 0, nil, nil, fmt.Errorf("erreur: le nombre de départ ou fin est different de 1")
-
+		return 0, nil, nil, fmt.Errorf("erreur: le nombre de départ ou fin est différent de 1")
 	}
 	return numAnts, rooms, links, nil
+}
+func processLink(line string, rooms []Room) (Link, error) {
+	linkPart := strings.Split(line, "-")
+	if len(linkPart) != 2 || linkPart[0] == linkPart[1] || linkPart[1] == "" || linkPart[0] == "" {
+		return Link{}, fmt.Errorf("erreur : format invalide pour le lien : %s", line)
+	}
+
+	room1Exist := false
+	room2Exist := false
+	for _, room := range rooms {
+		if room.Name == linkPart[0] {
+			room1Exist = true
+		}
+		if room.Name == linkPart[1] {
+			room2Exist = true
+		}
+	}
+
+	if !room1Exist {
+		return Link{}, fmt.Errorf("erreur : la salle n'existe pas dans le lien : %s", linkPart[0])
+	}
+	if !room2Exist {
+		return Link{}, fmt.Errorf("erreur : la salle n'existe pas dans le lien : %s", linkPart[1])
+	}
+
+	link := Link{Room1: linkPart[0], Room2: linkPart[1]}
+	return link, nil
 }
 
 func ROOM(numAnts int, rooms []Room) {
@@ -142,4 +149,8 @@ func Links(links []Link) {
 	for _, link := range links {
 		fmt.Println(link.Room1, "-", link.Room2)
 	}
+}
+func RoomVisited(visitedRooms map[string]bool, roomName string) bool {
+	_, visited := visitedRooms[roomName]
+	return visited
 }

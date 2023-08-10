@@ -114,6 +114,9 @@ func ReadFile(file *os.File) (int, []Room, []Link, error) {
 				if roomData[0] != "##start" && roomData[0] != "##end" {
 					rooms = append(rooms, Room{Name: roomData[0], X: x, Y: y})
 				}
+				if strings.HasPrefix(roomData[0], "l") {
+					return 0, nil, nil, fmt.Errorf("erreur : le nom de salle ne peut pas commencer par 'l' : %s", line)
+				}
 			}
 		}
 		//startRoomFound = false

@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 )
+
 type Room struct {
 	Name string
 	X, Y int
@@ -15,6 +16,7 @@ type Room struct {
 type Link struct {
 	Room1, Room2 string
 }
+
 func ReadFile(file *os.File) (int, []Room, []Link, error) {
 	var numAnts int
 	var rooms []Room
@@ -23,10 +25,18 @@ func ReadFile(file *os.File) (int, []Room, []Link, error) {
 	scanner := bufio.NewScanner(file)
 	startRoomFound := false
 	endRoomFound := false
-
+	var start int
+	var end int
 	for scanner.Scan() {
 		line := scanner.Text()
-		if strings.HasPrefix(line, "#") || line == "" {
+		if line == "##start" {
+			start++
+		}
+		if line == "##end" {
+			end++
+		}
+
+		if strings.HasPrefix(line, "#") && (line != "##start" && line != "##end") || line == "" {
 			continue
 		}
 
@@ -36,9 +46,10 @@ func ReadFile(file *os.File) (int, []Room, []Link, error) {
 			if err != nil {
 				return 0, nil, nil, fmt.Errorf("erreur : nombre de fourmis invalide : %s", line)
 			}
-			
+
 			continue
 		}
+
 
 		if strings.HasPrefix(line, "##") {
 			if line == "##start" || line == "##end" {
@@ -60,7 +71,7 @@ func ReadFile(file *os.File) (int, []Room, []Link, error) {
 						}
 						startRoomFound = true
 						rooms = append(rooms, Room{Name: roomData[1], X: x, Y: y}) // Utiliser roomData[1] comme nom de salle
-						fmt.Println("Salle de départ :", roomData[1], x, ",", y, )
+						fmt.Println("Salle de départ :", roomData[1], x, ",", y)
 					} else if roomData[0] == "##end" {
 						if endRoomFound {
 							return 0, nil, nil, fmt.Errorf("erreur : plusieurs salles de fin définies")
@@ -68,9 +79,10 @@ func ReadFile(file *os.File) (int, []Room, []Link, error) {
 						endRoomFound = true
 						rooms = append(rooms, Room{Name: roomData[1], X: x, Y: y}) // Utiliser roomData[1] comme nom de salle
 						fmt.Println("Salle d'arrivée :", roomData[1], x, ",", y)
-					} else {
-						return 0, nil, nil, fmt.Errorf("erreur : commande invalide : %s", roomData[0])
 					}
+						// } else {
+					// 	return 0, nil, nil, fmt.Errorf("erreur : commande invalide : %s", roomData[0])
+					// }
 				} else {
 					return 0, nil, nil, fmt.Errorf("erreur : format de données invalide pour la salle de départ ou d'arrivée")
 				}
@@ -82,10 +94,10 @@ func ReadFile(file *os.File) (int, []Room, []Link, error) {
 			if strings.Contains(line, "-") {
 				// Process links
 				linkPart := strings.Split(line, "-")
-				if len(linkPart) != 2 || linkPart[0]==linkPart[1] || linkPart[1]== "" || linkPart[0]=="" {
+				if len(linkPart) != 2 || linkPart[0] == linkPart[1] || linkPart[1] == "" || linkPart[0] == "" {
 					return 0, nil, nil, fmt.Errorf("erreur : format invalid for the link : %s", line)
 				}
-				
+
 				link := Link{Room1: linkPart[0], Room2: linkPart[1]}
 				links = append(links, link)
 			} else {
@@ -104,8 +116,13 @@ func ReadFile(file *os.File) (int, []Room, []Link, error) {
 				}
 			}
 		}
+		//startRoomFound = false
 	}
+	if start != 1 || end != 1 {
 
+		return 0, nil, nil, fmt.Errorf("erreur: le nombre de départ ou fin est different de 1")
+
+	}
 	return numAnts, rooms, links, nil
 }
 

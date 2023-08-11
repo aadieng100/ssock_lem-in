@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"lem-in/data"
+	"lem-in/utils"
 	"os"
 )
 
@@ -11,19 +11,9 @@ func main() {
 		fmt.Println("Argument invalide")
 		return
 	}
-	file, err := os.Open(os.Args[1])
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	defer file.Close()
-
-	numAnts, rooms, links, err := data.ReadFile(file)
-	if err != nil {
-		fmt.Println(err)
-		return
+	farm := utils.ReadFile(os.Args[1])
+	for _, r := range farm.Rooms {
+		fmt.Printf("%v %v %v\n", r.Name, r.X, r.Y)
 	}
 
-	data.ROOM(numAnts, rooms)
-	data.Links(links)
 }

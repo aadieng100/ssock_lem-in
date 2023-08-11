@@ -1,6 +1,6 @@
 2
 
-##start
+#start
 l 1 0
 ##end
 ndiaga 5 0

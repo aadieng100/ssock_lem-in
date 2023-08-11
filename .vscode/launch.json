@@ -10,7 +10,7 @@
             "request": "launch",
             "mode": "auto",
             "program": "main.go",
-            "args": ["example.txt"]
+            "args": ["examples/example01.txt"]
         }
     ]
 }

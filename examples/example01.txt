@@ -16,7 +16,7 @@ k 11 2
 ##end
 end 11 6
 start-t
-o-o
+
 n-e
 a-m
 A-c
@@ -25,7 +25,7 @@ E-a
 k-end
 start-h
 o-n
-
+o-o
 m-end
 t-E
 start-0

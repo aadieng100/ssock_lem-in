@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"lem-in/models"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -19,28 +20,52 @@ func ReadFile(filepath string) models.Farm {
 	scanner := bufio.NewScanner(file)
 	var farm models.Farm
 	var label string
+	var start int
+	var end int
+	var i int
 	for scanner.Scan() {
 		line := scanner.Text()
+
+
 		if line == "" || strings.HasPrefix(line, "#") && (strings.TrimSpace(line) != "##start" &&
 			strings.TrimSpace(line) != "##end") {
-			continue
-		}
-		if strings.TrimSpace(line) == "##start" ||
-			strings.TrimSpace(line) == "##end" {
-			label = strings.TrimSpace(line)
+				i++          
 			continue
 		}
 
-		splitSpace := strings.Split(line, " ")
-		 splitDash:= strings.Split(line, "-")
-		if len(splitSpace) == 3 {
-			room := farm.ValidRoom(splitSpace, label)
-			farm.Rooms = append(farm.Rooms, room)
-			label = ""
+		if i == 0 {
+			farm.NumAnts, err = strconv.Atoi(strings.TrimSpace(line) )
+			if err != nil || farm.NumAnts < 1{
+				fmt.Println("Invalid ants number")
+				os.Exit(1)
+			}
 		}
-		if len(splitDash) == 2 {
-			farm.ValidLink(splitDash)
+
+		if strings.TrimSpace(line) == "##start" ||
+			strings.TrimSpace(line) == "##end" {
+			if strings.TrimSpace(line) == "##start" {
+				start++
+			} else if strings.TrimSpace(line) == "##end" {
+				end++
+			}
+
+			splitSpace := strings.Split(line, " ")
+			splitDash := strings.Split(line, "-")
+			if len(splitSpace) == 3 {
+				room := farm.ValidRoom(splitSpace, label)
+				farm.Rooms = append(farm.Rooms, room)
+				label = ""
+			}
+			if len(splitDash) == 2 {
+				farm.ValidLink(splitDash)
+			}
+
 		}
+		i++
+	}
+	if start != 1 || end != 1 {
+		fmt.Println("error:number of start or end room not equal to 1.")
+		os.Exit(1)
 	}
 	return farm
 }

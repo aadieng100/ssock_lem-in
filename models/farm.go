@@ -12,13 +12,14 @@ type Farm struct {
 	Paths   []Path
 }
 
-// check  if the room is exit
+// check p if the room is exit
 func (f *Farm) ValidRoom(tabLine []string, label string) Room {
 	var room Room
 	var err error
 	room.Name = tabLine[0]
 	room.X, err = strconv.Atoi(tabLine[1])
 	if err != nil {
+		
 		fmt.Printf("invalid coordinate  %v\n", room.Name)
 		os.Exit(1)
 	}
@@ -51,7 +52,6 @@ func (f *Farm) roomExist(room Room) bool {
 			return true
 		}
 	}
-
 	return false
 }
 
@@ -60,15 +60,15 @@ func (f *Farm) ValidLink(tabline []string) {
 	for i, room1 := range f.Rooms {
 		if room1.Name == tabline[0] {
 			for j, room2 := range f.Rooms {
-				if room2.Name==tabline[1] {
-				if room1.Name == room2.Name {
-					fmt.Printf(" error: room cannot be linked to itself %v\n", room2.Name)
-					os.Exit(1)
+				if room2.Name == tabline[1] {
+					if room1.Name == room2.Name  {
+						fmt.Printf(" error: room cannot be linked to itself %v\n", room2.Name)
+						os.Exit(1)
+					}
+					f.Rooms[i].Link = append(f.Rooms[i].Link, room2)
+					f.Rooms[j].Link = append(f.Rooms[j].Link, room1)
 				}
-					f.Rooms[i].Link = append(f.Rooms[i].Link, room2 )
-					f.Rooms[j].Link = append(f.Rooms[j].Link, room1 )
-				}
-				
+
 			}
 		}
 	}

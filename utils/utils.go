@@ -26,16 +26,15 @@ func ReadFile(filepath string) models.Farm {
 	for scanner.Scan() {
 		line := scanner.Text()
 
-
 		if line == "" || strings.HasPrefix(line, "#") && (strings.TrimSpace(line) != "##start" &&
 			strings.TrimSpace(line) != "##end") {
-				i++          
+			i++
 			continue
 		}
 
 		if i == 0 {
-			farm.NumAnts, err = strconv.Atoi(strings.TrimSpace(line) )
-			if err != nil || farm.NumAnts < 1{
+			farm.NumAnts, err = strconv.Atoi(strings.TrimSpace(line))
+			if err != nil || farm.NumAnts < 1 {
 				fmt.Println("Invalid ants number")
 				os.Exit(1)
 			}
@@ -49,6 +48,7 @@ func ReadFile(filepath string) models.Farm {
 				end++
 			}
 
+		} else {
 			splitSpace := strings.Split(line, " ")
 			splitDash := strings.Split(line, "-")
 			if len(splitSpace) == 3 {
@@ -59,7 +59,6 @@ func ReadFile(filepath string) models.Farm {
 			if len(splitDash) == 2 {
 				farm.ValidLink(splitDash)
 			}
-
 		}
 		i++
 	}

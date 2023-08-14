@@ -12,7 +12,7 @@ type Farm struct {
 	Paths   []Path
 }
 
-// check p if the room is exit
+// check  if the room is exit
 func (f *Farm) ValidRoom(tabLine []string, label string) Room {
 	var room Room
 	var err error

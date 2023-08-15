@@ -65,6 +65,7 @@ func (f *Farm) ValidLink(tabline []string) {
 						fmt.Printf(" error: room cannot be linked to itself %v\n", room2.Name)
 						os.Exit(1)
 					}
+					//fmt.Println("try")
 					f.Rooms[i].Link = append(f.Rooms[i].Link, room2)
 					f.Rooms[j].Link = append(f.Rooms[j].Link, room1)
 				}
@@ -73,4 +74,13 @@ func (f *Farm) ValidLink(tabline []string) {
 		}
 	}
 
+}
+
+func (f *Farm) GetIndexbyName(name string) int {
+	for index, room := range f.Rooms {
+		if room.Name == name {
+			return index
+		}
+	}
+	return -1
 }

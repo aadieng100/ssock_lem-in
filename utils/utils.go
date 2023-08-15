@@ -44,21 +44,25 @@ func ReadFile(filepath string) models.Farm {
 			strings.TrimSpace(line) == "##end" {
 			if strings.TrimSpace(line) == "##start" {
 				start++
+				label = "##start"
 			} else if strings.TrimSpace(line) == "##end" {
 				end++
+				label = "##end"
 			}
 
-		} else {
-			splitSpace := strings.Split(line, " ")
-			splitDash := strings.Split(line, "-")
-			if len(splitSpace) == 3 {
-				room := farm.ValidRoom(splitSpace, label)
-				farm.Rooms = append(farm.Rooms, room)
-				label = ""
-			}
-			if len(splitDash) == 2 {
-				farm.ValidLink(splitDash)
-			}
+		}
+		splitSpace := strings.Split(line, " ")
+		splitDash := strings.Split(line, "-")
+		if len(splitSpace) == 3 {
+			room := farm.ValidRoom(splitSpace, label)
+			farm.Rooms = append(farm.Rooms, room)
+			label = ""
+		}
+
+		if len(splitDash) == 2 {
+			//fmt.Println(splitDash)
+			farm.ValidLink(splitDash)
+
 		}
 		i++
 	}
@@ -68,3 +72,29 @@ func ReadFile(filepath string) models.Farm {
 	}
 	return farm
 }
+func FindPath(ant models.Farm, currentRoom int, path []string) [][]string {
+	var paths [][]string
+
+	currentRoomObj := ant.Rooms[currentRoom]
+	path = append(path, currentRoomObj.Name)
+
+	ant.Rooms[currentRoom].Visited = true
+
+	if ant.Rooms[currentRoom].IsEnd {
+		newpath := append([]string(nil), path...)
+		paths = append(paths, newpath)
+		return paths
+	}
+	 for _,neighbor:=range currentRoomObj.Link{
+		neighborRoom:= ant.Rooms[ant.GetIndexbyName(neighbor.Name)]
+		if !neighborRoom.Visited{
+			paths=append(paths, FindPath(ant,ant.GetIndexbyName(neighbor.Name), append([]string(nil), path...))...)
+			ant.Rooms[ant.GetIndexbyName(neighbor.Name)].Visited=false
+		}
+	}
+	currentRoomObj.Visited=false
+
+	return paths
+}
+
+

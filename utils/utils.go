@@ -98,3 +98,31 @@ func FindPath(ant models.Farm, currentRoom int, path []string) [][]string {
 }
 
 
+func OptimalPath(paths [][]string) [][]string {
+	doubleTab := [][]string{}
+	first := paths
+	if len(paths) > 1 {
+		for i := range first {
+			for j := range paths {
+				for k := range first[i] {
+					for l := range paths[j] {
+						if len(first[i]) > 0 && i != j && string(first[i][k]) != "start" && string(first[i][k]) != "end" && (first[i][k] == paths[j][l]) {
+							if len(first[i]) < len(paths[j]) {
+								continue
+							}else{
+								first[i] = []string{}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	for i := range first {
+		if len(first[i]) != 0 {
+			doubleTab = append(doubleTab, first[i])
+		}
+	}
+	return doubleTab
+}

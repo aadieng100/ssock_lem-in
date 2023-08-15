@@ -18,8 +18,11 @@ func main() {
 
 	}
 	path := []string{}
-	farms:= utils.FindPath( farm ,0, path)
-	farms = utils.OptimalPath(farms)
-	fmt.Print(farms)
 	
+	farms:= utils.FindPath( farm ,0, path)
+	//fmt.Println(farms)
+	paths := utils.Find(farms,farm)
+	fmt.Println( paths)
+
+
 }

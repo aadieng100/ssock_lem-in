@@ -23,6 +23,7 @@ func ReadFile(filepath string) models.Farm {
 	var start int
 	var end int
 	var i int
+
 	for scanner.Scan() {
 		line := scanner.Text()
 
@@ -85,44 +86,38 @@ func FindPath(ant models.Farm, currentRoom int, path []string) [][]string {
 		paths = append(paths, newpath)
 		return paths
 	}
-	 for _,neighbor:=range currentRoomObj.Link{
-		neighborRoom:= ant.Rooms[ant.GetIndexbyName(neighbor.Name)]
-		if !neighborRoom.Visited{
-			paths=append(paths, FindPath(ant,ant.GetIndexbyName(neighbor.Name), append([]string(nil), path...))...)
-			ant.Rooms[ant.GetIndexbyName(neighbor.Name)].Visited=false
+	for _, neighbor := range currentRoomObj.Link {
+		neighborRoom := ant.Rooms[ant.GetIndexbyName(neighbor.Name)]
+		if !neighborRoom.Visited {
+			paths = append(paths, FindPath(ant, ant.GetIndexbyName(neighbor.Name), append([]string(nil), path...))...)
+			ant.Rooms[ant.GetIndexbyName(neighbor.Name)].Visited = false
 		}
 	}
-	currentRoomObj.Visited=false
+	currentRoomObj.Visited = false
 
 	return paths
 }
 
+func Find(paths [][]string, ant models.Farm) [][]string {
+	tmp := [][]string{}
+	tmp = append(tmp, paths[0])
+	for _, v := range tmp {
+		for _, r := range paths {
 
-func OptimalPath(paths [][]string) [][]string {
-	doubleTab := [][]string{}
-	first := paths
-	if len(paths) > 1 {
-		for i := range first {
-			for j := range paths {
-				for k := range first[i] {
-					for l := range paths[j] {
-						if len(first[i]) > 0 && i != j && string(first[i][k]) != "start" && string(first[i][k]) != "end" && (first[i][k] == paths[j][l]) {
-							if len(first[i]) < len(paths[j]) {
-								continue
-							}else{
-								first[i] = []string{}
-							}
-						}
-					}
-				}
+			if IsOptimal(v, r, ant) {
+				tmp = append(tmp, r)
 			}
 		}
 	}
-
-	for i := range first {
-		if len(first[i]) != 0 {
-			doubleTab = append(doubleTab, first[i])
+	return tmp
+}
+func IsOptimal(path1 []string, path2 []string, ant models.Farm) bool {
+	for _, v := range path1 {
+		for _, r := range path2 {
+			if (r != ant.Start && r != ant.End) && r == v {
+				return false
+			}
 		}
 	}
-	return doubleTab
+	return true
 }

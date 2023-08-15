@@ -10,6 +10,8 @@ type Farm struct {
 	NumAnts int
 	Rooms   []Room
 	Paths   []Path
+	Start string
+	End string
 }
 
 // check  if the room is exit

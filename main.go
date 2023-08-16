@@ -19,10 +19,12 @@ func main() {
 	}
 	path := []string{}
 	
-	farms:= utils.FindPath( farm ,0, path)
+	paths:= farm.FindPath(0, path)
 	//fmt.Println(farms)
-	paths := utils.Find(farms,farm)
-	fmt.Println( paths)
+	var optimalPaths [][]string
+	optimalPaths = append(optimalPaths, paths[0])
+	p := farm.Find(paths,optimalPaths)
+	fmt.Println( p)
 
 
 }

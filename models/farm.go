@@ -117,7 +117,7 @@ func (farm *Farm) FindPath(currentRoom int, path []string) [][]string {
 	return paths
 }
 
-func (farm *Farm) Find(paths [][]string, optimalPaths [][]string) [][]string {
+func (farm *Farm) Find(paths [][]string, optimalPaths [][]string) {
 	for _, v := range optimalPaths {
 		for _, r := range paths {
 
@@ -126,7 +126,16 @@ func (farm *Farm) Find(paths [][]string, optimalPaths [][]string) [][]string {
 			}
 		}
 	}
-	return optimalPaths
+	for _, path := range optimalPaths {
+		var room Room
+		var p Path
+		for _, ch := range path {
+			room = farm.Rooms[farm.GetIndexbyName(ch)]
+			p.Rooms = append(p.Rooms, room)
+		}
+		p.RoomNbr = len(p.Rooms)
+		farm.Paths = append(farm.Paths, p)
+	}
 }
 
 func (farm *Farm) IsOptimal(path1 []string, path2 []string, optimalPaths [][]string) bool {
@@ -135,7 +144,7 @@ func (farm *Farm) IsOptimal(path1 []string, path2 []string, optimalPaths [][]str
 			continue
 		}
 		for _, r := range path2 {
-			if r == v || farm.IsInPath(optimalPaths,r){
+			if r == v || farm.IsInPath(optimalPaths, r) {
 				return false
 			}
 		}
@@ -156,3 +165,74 @@ func (farm *Farm) IsInPath(paths [][]string, room string) bool {
 	}
 	return false
 }
+
+func (f *Farm) Dispatching() {
+	index := 1
+
+	nbrAnt := f.NumAnts
+	f.Paths[0].AntNbr++
+	nbrAnt--
+	name := "L" + strconv.Itoa(index)
+
+	f.Paths[0].AntNameList = append(f.Paths[0].AntNameList, name)
+	index++
+	for nbrAnt > 0 {
+		for i := 0; i < len(f.Paths); i++ {
+			if i+1 < len(f.Paths) && (f.Paths[i].AntNbr+f.Paths[i].RoomNbr) > (f.Paths[i+1].AntNbr+f.Paths[i+1].RoomNbr) {
+				continue 
+			}
+			if nbrAnt > 0 {
+				f.Paths[i].AntNbr++
+				nbrAnt--
+				named := "L" + strconv.Itoa(index)
+				f.Paths[i].AntNameList = append(f.Paths[i].AntNameList, named)
+				index++
+			}
+			if i == len(f.Paths)-1 && (f.Paths[i].AntNbr+f.Paths[i].RoomNbr) > (f.Paths[0].AntNbr+f.Paths[0].RoomNbr) {
+				i = 0
+			}
+		}
+	}
+	
+	println()
+}
+
+// func (f *Farm) MoveAnts() {
+
+// }
+
+func (f *Farm) ReleaseAnt() {
+	for i, _ := range f.Paths {
+		f.Paths[i].Rooms[1].OccupiedBy = f.Paths[i].AntNameList[0]
+		f.Paths[i].AntNameList = f.Paths[i].AntNameList[1:]
+	}
+	println()
+}
+
+func (f *Farm) PrintState() {
+
+
+	// for _, v := range {
+		
+	// }
+}
+// func (f *Farm) Dispatching() {
+// 	nbrAnt := f.NumAnts
+// 	f.Paths[0].AntNbr++
+// 	nbrAnt--
+// 	for nbrAnt > 0 {
+// 		for i := 0; i < len(f.Paths); i++ {
+// 			if i+1 < len(f.Paths) && (f.Paths[i].AntNbr+f.Paths[i].RoomNbr) > (f.Paths[i+1].AntNbr+f.Paths[i+1].RoomNbr) {
+// 				continue
+// 			}
+// 			if nbrAnt > 0 {
+// 				f.Paths[i].AntNbr++
+// 				nbrAnt--
+// 			}
+// 			if i == len(f.Paths)-1 && (f.Paths[i].AntNbr+f.Paths[i].RoomNbr) > (f.Paths[0].AntNbr+f.Paths[0].RoomNbr) {
+// 				i = 0
+// 			}
+// 		}
+// 	}
+// 	println()
+// }

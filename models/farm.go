@@ -12,6 +12,7 @@ type Farm struct {
 	Paths       []Path
 	Start       string
 	End         string
+	Link []string
 }
 
 // check  if the room is exit

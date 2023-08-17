@@ -11,10 +11,17 @@ func main() {
 		fmt.Println("Argument invalide")
 		return
 	}
+	
 	farm := utils.ReadFile(os.Args[1])
+	fmt.Println(farm.NumAnts)
 	// fmt.Println(farm.Rooms[12].IsEnd)
 	for _, r := range farm.Rooms {
+		
 		fmt.Printf("%v %v %v\n", r.Name, r.X, r.Y)
+
+	}
+	for _, v := range farm.Link {
+		fmt.Printf("%v\n", v)
 
 	}
 	path := []string{}

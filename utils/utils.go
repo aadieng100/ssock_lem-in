@@ -63,6 +63,8 @@ func ReadFile(filepath string) models.Farm {
 		if len(splitDash) == 2 {
 			//fmt.Println(splitDash)
 			farm.ValidLink(splitDash)
+			x:= splitDash[0] +"-" + splitDash[1]
+			farm.Link = append(farm.Link, x)
 
 		}
 		i++

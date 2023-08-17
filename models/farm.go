@@ -7,11 +7,12 @@ import (
 )
 
 type Farm struct {
-	NumAnts int
-	Rooms   []Room
-	Paths   []Path
-	Start   string
-	End     string
+	NumAnts     int
+	Rooms       []Room
+	Paths       []Path
+	Start       string
+	End         string
+	ArrivedAnts []string
 }
 
 // check  if the room is exit
@@ -110,9 +111,6 @@ func (farm *Farm) FindPath(currentRoom int, path []string) [][]string {
 			farm.Rooms[farm.GetIndexbyName(neighbor.Name)].Visited = false
 		}
 	}
-	//currentRoomObj.Visited = false
-	// farm.Rooms[farm.GetIndexbyName(farm.Start)].Visited = false
-	// farm.Rooms[farm.GetIndexbyName(farm.End)].Visited = false
 
 	return paths
 }
@@ -179,7 +177,7 @@ func (f *Farm) Dispatching() {
 	for nbrAnt > 0 {
 		for i := 0; i < len(f.Paths); i++ {
 			if i+1 < len(f.Paths) && (f.Paths[i].AntNbr+f.Paths[i].RoomNbr) > (f.Paths[i+1].AntNbr+f.Paths[i+1].RoomNbr) {
-				continue 
+				continue
 			}
 			if nbrAnt > 0 {
 				f.Paths[i].AntNbr++
@@ -193,46 +191,59 @@ func (f *Farm) Dispatching() {
 			}
 		}
 	}
-	
+
 	println()
 }
 
-// func (f *Farm) MoveAnts() {
+func (f *Farm) MoveAnts() {
+	for f.NumAnts > 0 {
 
-// }
+		for i, path := range f.Paths {
+			for j := len(path.Rooms) - 2; j > 0; j-- {
+				if j > 0 && f.Paths[i].Rooms[j].Occupied {
+					f.Paths[i].Rooms[j+1].OccupiedBy = f.Paths[i].Rooms[j].OccupiedBy
+					f.Paths[i].Rooms[j].OccupiedBy = ""
+					f.Paths[i].Rooms[j].Occupied = false
+					f.Paths[i].Rooms[j+1].Occupied = true
+				}
+				if j == 0 && f.Paths[i].Rooms[j].Occupied {
+					f.ArrivedAnts = append(f.ArrivedAnts, f.Paths[i].Rooms[j].OccupiedBy)
+				}
+			}
+		}
+		f.ReleaseAnt()
+		f.PrintState()
+	}
+}
 
 func (f *Farm) ReleaseAnt() {
-	for i, _ := range f.Paths {
-		f.Paths[i].Rooms[1].OccupiedBy = f.Paths[i].AntNameList[0]
-		f.Paths[i].AntNameList = f.Paths[i].AntNameList[1:]
+	for i := range f.Paths {
+		if len(f.Paths[i].AntNameList) > 0 {
+			f.Paths[i].Rooms[1].OccupiedBy = f.Paths[i].AntNameList[0]
+			f.Paths[i].AntNameList = f.Paths[i].AntNameList[1:]
+			f.Paths[i].Rooms[1].Occupied = true
+		}
 	}
-	println()
+	//println()
 }
 
 func (f *Farm) PrintState() {
+	for _, v := range f.ArrivedAnts {
+		fmt.Printf("%v-%v ", v, f.End)
+		f.NumAnts--
+		f.ArrivedAnts = f.ArrivedAnts[1:]
+	}
+	for j, path := range f.Paths {
+		for i, _ := range path.Rooms {
+			if f.Paths[j].Rooms[i].Occupied {
+				fmt.Printf("%v-%v", f.Paths[j].Rooms[i].OccupiedBy, f.Paths[j].Rooms[i].Name)
+				fmt.Print(" ")
+				//f.Paths[j].Rooms[i].Occupied = false
+			}
 
+		}
 
-	// for _, v := range {
-		
-	// }
+	}
+	fmt.Println()
+
 }
-// func (f *Farm) Dispatching() {
-// 	nbrAnt := f.NumAnts
-// 	f.Paths[0].AntNbr++
-// 	nbrAnt--
-// 	for nbrAnt > 0 {
-// 		for i := 0; i < len(f.Paths); i++ {
-// 			if i+1 < len(f.Paths) && (f.Paths[i].AntNbr+f.Paths[i].RoomNbr) > (f.Paths[i+1].AntNbr+f.Paths[i+1].RoomNbr) {
-// 				continue
-// 			}
-// 			if nbrAnt > 0 {
-// 				f.Paths[i].AntNbr++
-// 				nbrAnt--
-// 			}
-// 			if i == len(f.Paths)-1 && (f.Paths[i].AntNbr+f.Paths[i].RoomNbr) > (f.Paths[0].AntNbr+f.Paths[0].RoomNbr) {
-// 				i = 0
-// 			}
-// 		}
-// 	}
-// 	println()
-// }

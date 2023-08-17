@@ -24,7 +24,10 @@ func main() {
 	var optimalPaths [][]string
 	optimalPaths = append(optimalPaths, paths[0])
 	farm.Find(paths,optimalPaths)
+	// fmt.Println(farm.Paths)
 	farm.Dispatching()
 	farm.ReleaseAnt()
+	farm.PrintState()
+	farm.MoveAnts()
 	// fmt.Println( farm.Paths)
 }

@@ -34,7 +34,7 @@ func main() {
 	}
 	path := []string{}
 	
-	paths:= farm.FindPath(0, path)
+	paths:= farm.FindPath(farm.GetIndexbyName(farm.Start), path)
 	//fmt.Println(farms)
 	var optimalPaths [][]string
 	optimalPaths = append(optimalPaths, paths[0])

@@ -50,6 +50,7 @@ func ReadFile(filepath string) models.Farm {
 				end++
 				label = "##end"
 			}
+			continue
 
 		}
 		splitSpace := strings.Split(line, " ")
@@ -62,7 +63,11 @@ func ReadFile(filepath string) models.Farm {
 
 		if len(splitDash) == 2 {
 			//fmt.Println(splitDash)
-			farm.ValidLink(splitDash)
+			if !farm.ValidLink(splitDash) {
+				fmt.Println("error: link on an unexisting room")
+		os.Exit(1)
+			}
+			
 			x:= splitDash[0] +"-" + splitDash[1]
 			farm.Link = append(farm.Link, x)
 

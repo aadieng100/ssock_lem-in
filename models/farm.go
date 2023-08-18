@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 )
 
 type Farm struct {
@@ -36,7 +37,7 @@ func (f *Farm) ValidRoom(tabLine []string, label string) Room {
 		fmt.Printf("error: duplicated room %v\n", room.Name)
 		os.Exit(1)
 	}
-	if room.Name[0] == 'L' {
+	if room.Name[0] == 'L' || strings.Contains(room.Name,"-") {
 		fmt.Printf("error: room cannot be start with \"L\" %v\n", room.Name)
 		os.Exit(1)
 	}
@@ -61,7 +62,7 @@ func (f *Farm) roomExist(room Room) bool {
 }
 
 // check if the link  is correct
-func (f *Farm) ValidLink(tabline []string) {
+func (f *Farm) ValidLink(tabline []string) bool {
 	for i, room1 := range f.Rooms {
 		if room1.Name == tabline[0] {
 			for j, room2 := range f.Rooms {
@@ -73,12 +74,13 @@ func (f *Farm) ValidLink(tabline []string) {
 					//fmt.Println("try")
 					f.Rooms[i].Link = append(f.Rooms[i].Link, room2)
 					f.Rooms[j].Link = append(f.Rooms[j].Link, room1)
+					return true
 				}
 
 			}
 		}
 	}
-
+return false
 }
 
 func (f *Farm) GetIndexbyName(name string) int {
@@ -134,6 +136,7 @@ func (farm *Farm) Find(paths [][]string, optimalPaths [][]string) {
 		p.RoomNbr = len(p.Rooms)
 		farm.Paths = append(farm.Paths, p)
 	}
+	println()
 }
 
 func (farm *Farm) IsOptimal(path1 []string, path2 []string, optimalPaths [][]string) bool {

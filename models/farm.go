@@ -8,12 +8,12 @@ import (
 )
 
 type Farm struct {
-	NumAnts     int
-	Rooms       []Room
-	Paths       []Path
-	Start       string
-	End         string
-	Link []string
+	NumAnts int
+	Rooms   []Room
+	Paths   []Path
+	Start   string
+	End     string
+	Link    []string
 }
 
 // check  if the room is exit
@@ -37,7 +37,7 @@ func (f *Farm) ValidRoom(tabLine []string, label string) Room {
 		fmt.Printf("error: duplicated room %v\n", room.Name)
 		os.Exit(1)
 	}
-	if room.Name[0] == 'L' || strings.Contains(room.Name,"-") {
+	if room.Name[0] == 'L' || strings.Contains(room.Name, "-") {
 		fmt.Printf("error: room cannot be start with \"L\" %v\n", room.Name)
 		os.Exit(1)
 	}
@@ -80,7 +80,7 @@ func (f *Farm) ValidLink(tabline []string) bool {
 			}
 		}
 	}
-return false
+	return false
 }
 
 func (f *Farm) GetIndexbyName(name string) int {
@@ -136,7 +136,6 @@ func (farm *Farm) Find(paths [][]string, optimalPaths [][]string) {
 		p.RoomNbr = len(p.Rooms)
 		farm.Paths = append(farm.Paths, p)
 	}
-	println()
 }
 
 func (farm *Farm) IsOptimal(path1 []string, path2 []string, optimalPaths [][]string) bool {
@@ -194,12 +193,11 @@ func (f *Farm) Dispatching() {
 			}
 		}
 	}
-
-	println()
 }
 
 func (f *Farm) MoveAnts() {
-	for f.NumAnts > 0 {
+	antCount := f.NumAnts
+	for antCount > 0 {
 
 		for i, path := range f.Paths {
 			for j := len(path.Rooms) - 1; j > 0; j-- {
@@ -210,9 +208,9 @@ func (f *Farm) MoveAnts() {
 					f.Paths[i].Rooms[j+1].Occupied = true
 				}
 				if j == len(path.Rooms)-1 && f.Paths[i].Rooms[j].Occupied {
-					f.NumAnts--
+					antCount--
 					f.Paths[i].Rooms[j].Occupied = false
-					f.Paths[i].Rooms[j].OccupiedBy =""
+					f.Paths[i].Rooms[j].OccupiedBy = ""
 				}
 			}
 		}
@@ -224,6 +222,8 @@ func (f *Farm) MoveAnts() {
 func (f *Farm) ReleaseAnt() {
 	for i := range f.Paths {
 		if len(f.Paths[i].AntNameList) > 0 {
+			rAnt := f.NumAnts-f.remainingAnts()+1
+			f.Paths[i].AntNameList[0] = fmt.Sprintf("L%v", rAnt)
 			f.Paths[i].Rooms[1].OccupiedBy = f.Paths[i].AntNameList[0]
 			f.Paths[i].AntNameList = f.Paths[i].AntNameList[1:]
 			f.Paths[i].Rooms[1].Occupied = true
@@ -231,10 +231,18 @@ func (f *Farm) ReleaseAnt() {
 	}
 }
 
+func (f *Farm) remainingAnts() int {
+	var count int
+	for _, v := range f.Paths {
+		count += len(v.AntNameList)
+	}
+	return count
+}
+
 func (f *Farm) PrintState() {
 
 	for j, path := range f.Paths {
-		for i, _ := range path.Rooms {
+		for i := len(path.Rooms)-1; i>0;i-- {
 			if f.Paths[j].Rooms[i].Occupied {
 				fmt.Printf("%v-%v", f.Paths[j].Rooms[i].OccupiedBy, f.Paths[j].Rooms[i].Name)
 				fmt.Print(" ")
@@ -244,5 +252,4 @@ func (f *Farm) PrintState() {
 
 	}
 	fmt.Println()
-
 }

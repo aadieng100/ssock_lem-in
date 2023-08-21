@@ -27,26 +27,26 @@ func ReadFile(filepath string) models.Farm {
 	for scanner.Scan() {
 		line := scanner.Text()
 
-		if line == "" || strings.HasPrefix(line, "#") && (strings.TrimSpace(line) != "##start" &&
-			strings.TrimSpace(line) != "##end") {
+		if line == "" || strings.HasPrefix(line, "#") && (line != "##start" &&
+			line != "##end") {
 			i++
 			continue
 		}
 
 		if i == 0 {
-			farm.NumAnts, err = strconv.Atoi(strings.TrimSpace(line))
+			farm.NumAnts, err = strconv.Atoi(line)
 			if err != nil || farm.NumAnts < 1 {
 				fmt.Println("Invalid ants number")
 				os.Exit(1)
 			}
 		}
 
-		if strings.TrimSpace(line) == "##start" ||
-			strings.TrimSpace(line) == "##end" {
-			if strings.TrimSpace(line) == "##start" {
+		if line == "##start" ||
+			line == "##end" {
+			if line == "##start" {
 				start++
 				label = "##start"
-			} else if strings.TrimSpace(line) == "##end" {
+			} else if line == "##end" {
 				end++
 				label = "##end"
 			}

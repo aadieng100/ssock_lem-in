@@ -117,11 +117,11 @@ func (farm *Farm) FindPath(currentRoom int, path []string) [][]string {
 	return paths
 }
 
-func (farm *Farm) Find(paths [][]string, optimalPaths [][]string) {
+func (farm *Farm) FindDisjointPath(paths [][]string, optimalPaths [][]string) {
 	for _, v := range optimalPaths {
 		for _, r := range paths {
 
-			if farm.IsOptimal(v, r, optimalPaths) {
+			if farm.isOptimal(v, r, optimalPaths) {
 				optimalPaths = append(optimalPaths, r)
 			}
 		}
@@ -138,13 +138,13 @@ func (farm *Farm) Find(paths [][]string, optimalPaths [][]string) {
 	}
 }
 
-func (farm *Farm) IsOptimal(path1 []string, path2 []string, optimalPaths [][]string) bool {
+func (farm *Farm) isOptimal(path1 []string, path2 []string, optimalPaths [][]string) bool {
 	for _, v := range path1 {
 		if v == farm.Start || v == farm.End {
 			continue
 		}
 		for _, r := range path2 {
-			if r == v || farm.IsInPath(optimalPaths, r) {
+			if r == v || farm.isInPath(optimalPaths, r) {
 				return false
 			}
 		}
@@ -152,7 +152,7 @@ func (farm *Farm) IsOptimal(path1 []string, path2 []string, optimalPaths [][]str
 	return true
 }
 
-func (farm *Farm) IsInPath(paths [][]string, room string) bool {
+func (farm *Farm) isInPath(paths [][]string, room string) bool {
 	for _, path := range paths {
 		for _, r := range path {
 			if r == farm.Start || r == farm.End {

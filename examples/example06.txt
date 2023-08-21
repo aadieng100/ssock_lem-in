@@ -1,6 +1,11 @@
+<<<<<<< Updated upstream
 3
 ##start
+=======
+1000
+>>>>>>> Stashed changes
 richard 0 6
+##start
 gilfoyle 6 3
 erlich 9 6
 dinish 6 9

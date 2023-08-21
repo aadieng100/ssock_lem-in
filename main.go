@@ -39,7 +39,7 @@ func main() {
 	//fmt.Println(farms)
 	var optimalPaths [][]string
 	optimalPaths = append(optimalPaths, paths[0])
-	farm.Find(paths,optimalPaths)
+	farm.FindDisjointPath(paths,optimalPaths)
 	// fmt.Println(farm.Paths)
 	farm.Dispatching()
 	farm.ReleaseAnt()

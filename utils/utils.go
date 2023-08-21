@@ -53,7 +53,7 @@ func ReadFile(filepath string) models.Farm {
 			continue
 
 		}
-		splitSpace := strings.Split(line, " ")
+		splitSpace := strings.Fields(line)
 		splitDash := strings.Split(line, "-")
 		if len(splitSpace) == 3 {
 			room := farm.ValidRoom(splitSpace, label)
@@ -68,7 +68,7 @@ func ReadFile(filepath string) models.Farm {
 		os.Exit(1)
 			}
 			
-			x:= splitDash[0] +"-" + splitDash[1]
+			x:= splitDash[0] + "-" + splitDash[1]
 			farm.Link = append(farm.Link, x)
 
 		}

@@ -32,6 +32,7 @@ func main() {
 		fmt.Printf("%v\n", v)
 
 	}
+	fmt.Println()
 	path := []string{}
 	
 	paths:= farm.FindPath(farm.GetIndexbyName(farm.Start), path)

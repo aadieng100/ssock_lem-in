@@ -83,7 +83,6 @@ func ReadFile(filepath string) models.Farm {
 
 func PrintFarmInfo(farm models.Farm){
 	fmt.Println(farm.NumAnts)
-	// fmt.Println(farm.Rooms[12].IsEnd)
 	for _, r := range farm.Rooms {
 		if r.Name == farm.Start {
 			fmt.Println("##start")

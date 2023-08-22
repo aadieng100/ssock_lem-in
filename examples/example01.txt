@@ -1,9 +1,4 @@
-<<<<<<< Updated upstream
-
-2 5 0
-=======
 1
->>>>>>> Stashed changes
 ##start
 start 1 6
 0 4 8

@@ -253,3 +253,13 @@ func (f *Farm) PrintState() {
 	}
 	fmt.Println()
 }
+
+func (farm *Farm) Validate() error{
+	if farm.End == "" {
+		return fmt.Errorf("error: no end room")
+	}
+	if farm.Start == "" {
+		return fmt.Errorf("error: no start room")
+	}
+	return nil
+}

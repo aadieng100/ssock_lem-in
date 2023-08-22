@@ -80,3 +80,24 @@ func ReadFile(filepath string) models.Farm {
 	}
 	return farm
 }
+
+func PrintFarmInfo(farm models.Farm){
+	fmt.Println(farm.NumAnts)
+	// fmt.Println(farm.Rooms[12].IsEnd)
+	for _, r := range farm.Rooms {
+		if r.Name == farm.Start {
+			fmt.Println("##start")
+			fmt.Printf("%v %v %v\n", r.Name, r.X, r.Y)
+		}else if r.Name == farm.End{
+			fmt.Println("##end")
+			fmt.Printf("%v %v %v\n", r.Name, r.X, r.Y)
+		}else{
+			fmt.Printf("%v %v %v\n", r.Name, r.X, r.Y)
+		}
+	}
+	for _, v := range farm.Link {
+		fmt.Printf("%v\n", v)
+
+	}
+	fmt.Println()
+}

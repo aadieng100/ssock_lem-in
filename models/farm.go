@@ -16,18 +16,22 @@ type Farm struct {
 	End     string
 	Link    []string
 }
+func IsFloat(s string)(float64 ,error){
+	x , err:= strconv.ParseFloat(s,64)
+	return x , err
+}
 
 // check  if the room is exit
 func (f *Farm) ValidRoom(tabLine []string, label string) Room {
     var room Room
     var err error
     room.Name = tabLine[0]
-    room.X, err = strconv.Atoi(tabLine[1])
+    room.X, err = IsFloat(tabLine[1])
     if err != nil {
         fmt.Printf("invalid coordinate %v\n", room.Name)
         os.Exit(1)
     }
-    room.Y, err = strconv.Atoi(tabLine[2])
+    room.Y, err = IsFloat(tabLine[2])
     if err != nil {
         fmt.Printf("invalid coordinate %v\n", room.Name)
         os.Exit(1)

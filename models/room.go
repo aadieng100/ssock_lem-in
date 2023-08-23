@@ -2,7 +2,7 @@ package models
 
 type Room struct {
 	Name    string
-	X, Y    int
+	X, Y    float64
 	Link    []Room
 	Visited bool
 	IsStart, IsEnd bool

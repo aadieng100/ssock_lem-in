@@ -3,6 +3,7 @@ package models
 import (
 	"fmt"
 	"os"
+	"reflect"
 	"strconv"
 	"strings"
 )
@@ -117,14 +118,34 @@ func (farm *Farm) FindPath(currentRoom int, path []string) [][]string {
 	return paths
 }
 
-func (farm *Farm) FindDisjointPath(paths [][]string, optimalPaths [][]string) {
-	for _, v := range optimalPaths {
-		for _, r := range paths {
+func (farm *Farm) FindDisjointPath(paths [][]string) {
+	var filteredPaths = make(chan [][]string)
+	var optimalPaths [][]string
 
-			if farm.isOptimal(v, r, optimalPaths) {
-				optimalPaths = append(optimalPaths, r)
+	for _, v := range paths {
+		go farm.FilterPAths(filteredPaths, paths, v)
+	}
+	var minPathLen = paths[0]
+	var maxPaths [][]string
+
+	for i := 0; i < len(paths); i++ {
+		p := <-filteredPaths
+		for _, v := range p {
+			if len(v) < len(minPathLen) {
+				minPathLen = v
 			}
 		}
+		if len(p) > len(maxPaths) {
+				maxPaths = p
+		}else if len(p) == len(maxPaths) && getTotalRoom(p) < getTotalRoom(maxPaths) {
+			maxPaths = p
+		}
+
+	}
+	if farm.NumAnts < len(minPathLen)-2 {
+		optimalPaths = append(optimalPaths, minPathLen)
+	} else {
+		optimalPaths = maxPaths
 	}
 	for _, path := range optimalPaths {
 		var room Room
@@ -138,7 +159,30 @@ func (farm *Farm) FindDisjointPath(paths [][]string, optimalPaths [][]string) {
 	}
 }
 
+func getTotalRoom(paths [][]string) int {
+	var count int
+	for _, v := range paths {
+		count += len(v) - 2
+
+	}
+	return count
+}
+
+func (farm *Farm) FilterPAths(res chan [][]string, paths [][]string, p []string) {
+	var optimalPaths [][]string
+	optimalPaths = append(optimalPaths, p)
+	for _, r := range paths {
+		if farm.isOptimal(p, r, optimalPaths) {
+			optimalPaths = append(optimalPaths, r)
+		}
+	}
+	res <- optimalPaths
+}
+
 func (farm *Farm) isOptimal(path1 []string, path2 []string, optimalPaths [][]string) bool {
+	if reflect.DeepEqual(path1, path2) {
+		return false
+	}
 	for _, v := range path1 {
 		if v == farm.Start || v == farm.End {
 			continue
@@ -181,15 +225,17 @@ func (f *Farm) Dispatching() {
 			if i+1 < len(f.Paths) && (f.Paths[i].AntNbr+f.Paths[i].RoomNbr) > (f.Paths[i+1].AntNbr+f.Paths[i+1].RoomNbr) {
 				continue
 			}
+
+			if i == len(f.Paths)-1 && (f.Paths[i].AntNbr+f.Paths[i].RoomNbr) > (f.Paths[0].AntNbr+f.Paths[0].RoomNbr) && nbrAnt > 0 {
+				i = 0
+			}
 			if nbrAnt > 0 {
 				f.Paths[i].AntNbr++
 				nbrAnt--
 				named := "L" + strconv.Itoa(index)
 				f.Paths[i].AntNameList = append(f.Paths[i].AntNameList, named)
+
 				index++
-			}
-			if i == len(f.Paths)-1 && (f.Paths[i].AntNbr+f.Paths[i].RoomNbr) > (f.Paths[0].AntNbr+f.Paths[0].RoomNbr) {
-				i = 0
 			}
 		}
 	}
@@ -222,7 +268,8 @@ func (f *Farm) MoveAnts() {
 func (f *Farm) ReleaseAnt() {
 	for i := range f.Paths {
 		if len(f.Paths[i].AntNameList) > 0 {
-			rAnt := f.NumAnts-f.remainingAnts()+1
+
+			rAnt := f.NumAnts - f.remainingAnts() + 1
 			f.Paths[i].AntNameList[0] = fmt.Sprintf("L%v", rAnt)
 			f.Paths[i].Rooms[1].OccupiedBy = f.Paths[i].AntNameList[0]
 			f.Paths[i].AntNameList = f.Paths[i].AntNameList[1:]
@@ -242,7 +289,7 @@ func (f *Farm) remainingAnts() int {
 func (f *Farm) PrintState() {
 
 	for j, path := range f.Paths {
-		for i := len(path.Rooms)-1; i>0;i-- {
+		for i := len(path.Rooms) - 1; i > 0; i-- {
 			if f.Paths[j].Rooms[i].Occupied {
 				fmt.Printf("%v-%v", f.Paths[j].Rooms[i].OccupiedBy, f.Paths[j].Rooms[i].Name)
 				fmt.Print(" ")
@@ -254,7 +301,7 @@ func (f *Farm) PrintState() {
 	fmt.Println()
 }
 
-func (farm *Farm) Validate() error{
+func (farm *Farm) Validate() error {
 	if farm.End == "" {
 		return fmt.Errorf("error: no end room")
 	}

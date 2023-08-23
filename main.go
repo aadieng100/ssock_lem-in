@@ -25,12 +25,11 @@ func main() {
 	
 	paths:= farm.FindPath(farm.GetIndexbyName(farm.Start), path)
 	//fmt.Println(farms)
-	var optimalPaths [][]string
 	if len(paths) == 0{
 		os.Exit(0)
 	}
-	optimalPaths = append(optimalPaths, paths[0])
-	farm.FindDisjointPath(paths,optimalPaths)
+
+	farm.FindDisjointPath(paths)
 	// fmt.Println(farm.Paths)
 	farm.Dispatching()
 	farm.ReleaseAnt()

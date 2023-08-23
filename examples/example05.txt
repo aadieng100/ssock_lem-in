@@ -1,7 +1,7 @@
 9
 #rooms
 ##start
-start 0 3
+start 0 -3
 ##end
 end 10 1
 C0 1 0

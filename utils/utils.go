@@ -23,20 +23,20 @@ func ReadFile(filepath string) models.Farm {
 	var start int
 	var end int
 	var i int
-	lco:
-	if scanner.Scan(){
-		if scanner.Text() == "" || strings.HasPrefix(scanner.Text(), "#"){
+lco:
+	if scanner.Scan() {
+		if scanner.Text() == "" || strings.HasPrefix(scanner.Text(), "#") {
 			goto lco
 		}
 		farm.NumAnts, err = strconv.Atoi(scanner.Text())
-			if err != nil || farm.NumAnts < 1 {
-				fmt.Println("Invalid ants number")
-				os.Exit(1)
-			} 
+		if err != nil || farm.NumAnts < 1 {
+			fmt.Println("Invalid ants number")
+			os.Exit(1)
+		}
 	}
 	for scanner.Scan() {
 		line := scanner.Text()
-		
+
 		if line == "" || strings.HasPrefix(line, "#") && (line != "##start" &&
 			line != "##end") {
 			i++
@@ -64,7 +64,13 @@ func ReadFile(filepath string) models.Farm {
 
 		}
 		splitSpace := strings.Fields(line)
-		splitDash := strings.Split(line, "-")
+		splitDash := []string{}
+		for z := 0; z < len(line); z++ {
+			if z+1 < len(line) && z-1 >= 0 && string(line[z]) == "-" && (string(line[z-1]) != " " && string(line[z+1]) != " ") {
+				splitDash = strings.Split(line, "-")
+		 	}
+		}
+
 		if len(splitSpace) == 3 {
 			room := farm.ValidRoom(splitSpace, label)
 			farm.Rooms = append(farm.Rooms, room)
@@ -75,17 +81,17 @@ func ReadFile(filepath string) models.Farm {
 			//fmt.Println(splitDash)
 			if !farm.ValidLink(splitDash) {
 				fmt.Println("error: link on an unexisting room")
-		os.Exit(1)
+				os.Exit(1)
 			}
-			
-			x:= splitDash[0] + "-" + splitDash[1]
+
+			x := splitDash[0] + "-" + splitDash[1]
 			farm.Link = append(farm.Link, x)
 
-		}else if len(splitDash)>2 {
+		} else if len(splitDash) > 2 {
 			fmt.Println("error: bad link")
 			os.Exit(0)
 		}
-		
+
 		i++
 	}
 	if start != 1 || end != 1 {
@@ -95,16 +101,16 @@ func ReadFile(filepath string) models.Farm {
 	return farm
 }
 
-func PrintFarmInfo(farm models.Farm){
+func PrintFarmInfo(farm models.Farm) {
 	fmt.Println(farm.NumAnts)
 	for _, r := range farm.Rooms {
 		if r.Name == farm.Start {
 			fmt.Println("##start")
 			fmt.Printf("%v %v %v\n", r.Name, r.X, r.Y)
-		}else if r.Name == farm.End{
+		} else if r.Name == farm.End {
 			fmt.Println("##end")
 			fmt.Printf("%v %v %v\n", r.Name, r.X, r.Y)
-		}else{
+		} else {
 			fmt.Printf("%v %v %v\n", r.Name, r.X, r.Y)
 		}
 	}

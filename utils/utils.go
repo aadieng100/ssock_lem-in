@@ -81,7 +81,11 @@ func ReadFile(filepath string) models.Farm {
 			x:= splitDash[0] + "-" + splitDash[1]
 			farm.Link = append(farm.Link, x)
 
+		}else if len(splitDash)>2 {
+			fmt.Println("error: bad link")
+			os.Exit(0)
 		}
+		
 		i++
 	}
 	if start != 1 || end != 1 {

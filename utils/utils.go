@@ -23,23 +23,33 @@ func ReadFile(filepath string) models.Farm {
 	var start int
 	var end int
 	var i int
-
+	lco:
+	if scanner.Scan(){
+		if scanner.Text() == "" || strings.HasPrefix(scanner.Text(), "#"){
+			goto lco
+		}
+		farm.NumAnts, err = strconv.Atoi(scanner.Text())
+			if err != nil || farm.NumAnts < 1 {
+				fmt.Println("Invalid ants number")
+				os.Exit(1)
+			} 
+	}
 	for scanner.Scan() {
 		line := scanner.Text()
-
+		
 		if line == "" || strings.HasPrefix(line, "#") && (line != "##start" &&
 			line != "##end") {
 			i++
 			continue
 		}
 
-		if i == 0 {
-			farm.NumAnts, err = strconv.Atoi(line)
-			if err != nil || farm.NumAnts < 1 {
-				fmt.Println("Invalid ants number")
-				os.Exit(1)
-			}
-		}
+		// if i == 0 {
+		// 	farm.NumAnts, err = strconv.Atoi(line)
+		// 	if err != nil || farm.NumAnts < 1 {
+		// 		fmt.Println("Invalid ants number")
+		// 		os.Exit(1)
+		// 	}
+		// }
 
 		if line == "##start" ||
 			line == "##end" {

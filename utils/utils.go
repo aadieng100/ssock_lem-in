@@ -68,7 +68,7 @@ lco:
 		for z := 0; z < len(line); z++ {
 			if z+1 < len(line) && z-1 >= 0 && string(line[z]) == "-" && (string(line[z-1]) != " " && string(line[z+1]) != " ") {
 				splitDash = strings.Split(line, "-")
-		 	}
+			}
 		}
 
 		if len(splitSpace) == 3 {
@@ -78,7 +78,6 @@ lco:
 		}
 
 		if len(splitDash) == 2 {
-			//fmt.Println(splitDash)
 			if !farm.ValidLink(splitDash) {
 				fmt.Println("error: link on an unexisting room")
 				os.Exit(1)

@@ -16,62 +16,60 @@ type Farm struct {
 	End     string
 	Link    []string
 }
-func IsFloat(s string)(float64 ,error){
-	x , err:= strconv.ParseFloat(s,64)
-	return x , err
+
+func IsFloat(s string) (float64, error) {
+	x, err := strconv.ParseFloat(s, 64)
+	return x, err
 }
 
 // check  if the room is exit
 func (f *Farm) ValidRoom(tabLine []string, label string) Room {
-    var room Room
-    var err error
-    room.Name = tabLine[0]
-    room.X, err = IsFloat(tabLine[1])
-    if err != nil {
-        fmt.Printf("invalid coordinate %v\n", room.Name)
-        os.Exit(1)
-    }
-    room.Y, err = IsFloat(tabLine[2])
-    if err != nil {
-        fmt.Printf("invalid coordinate %v\n", room.Name)
-        os.Exit(1)
-    }
+	var room Room
+	var err error
+	room.Name = tabLine[0]
+	room.X, err = IsFloat(tabLine[1])
+	if err != nil {
+		fmt.Printf("invalid coordinate %v\n", room.Name)
+		os.Exit(1)
+	}
+	room.Y, err = IsFloat(tabLine[2])
+	if err != nil {
+		fmt.Printf("invalid coordinate %v\n", room.Name)
+		os.Exit(1)
+	}
 
-    if f.roomExist(room) {
-        fmt.Printf("error: duplicated room %v\n", room.Name)
-        os.Exit(1)
-    }
+	if f.roomExist(room) {
+		fmt.Printf("error: duplicated room %v\n", room.Name)
+		os.Exit(1)
+	}
+	if f.DuplicateCoordinates(room) {
+		fmt.Printf("error: duplicate coordinates for room %v\n", room.Name)
+		os.Exit(1)
+	}
 
-    // Vérification des coordonnées en doublon
-    if f.DuplicateCoordinates(room) {
-        fmt.Printf("error: duplicate coordinates for room %v\n", room.Name)
-        os.Exit(1)
-    }
+	if room.Name[0] == 'L' || strings.Contains(room.Name, "-") {
+		fmt.Printf("error: room cannot start with \"L\" %v\n", room.Name)
+		os.Exit(1)
+	}
+	if label == "##start" {
+		room.IsStart = true
+		f.Start = room.Name
+	} else if label == "##end" {
+		room.IsEnd = true
+		f.End = room.Name
+	}
 
-    if room.Name[0] == 'L' || strings.Contains(room.Name, "-") {
-        fmt.Printf("error: room cannot start with \"L\" %v\n", room.Name)
-        os.Exit(1)
-    }
-    if label == "##start" {
-        room.IsStart = true
-        f.Start = room.Name
-    } else if label == "##end" {
-        room.IsEnd = true
-        f.End = room.Name
-    }
-
-    return room
+	return room
 }
 
 func (f *Farm) DuplicateCoordinates(newRoom Room) bool {
-    for _, room := range f.Rooms {
-        if room.X == newRoom.X && room.Y == newRoom.Y {
-            return true
-        }
-    }
-    return false
+	for _, room := range f.Rooms {
+		if room.X == newRoom.X && room.Y == newRoom.Y {
+			return true
+		}
+	}
+	return false
 }
-
 
 func (f *Farm) roomExist(room Room) bool {
 	for _, r := range f.Rooms {
@@ -92,7 +90,6 @@ func (f *Farm) ValidLink(tabline []string) bool {
 						fmt.Printf(" error: room cannot be linked to itself %v\n", room2.Name)
 						os.Exit(1)
 					}
-					//fmt.Println("try")
 					f.Rooms[i].Link = append(f.Rooms[i].Link, room2)
 					f.Rooms[j].Link = append(f.Rooms[j].Link, room1)
 					return true
@@ -156,8 +153,8 @@ func (farm *Farm) FindDisjointPath(paths [][]string) {
 			}
 		}
 		if len(p) > len(maxPaths) {
-				maxPaths = p
-		}else if len(p) == len(maxPaths) && getTotalRoom(p) < getTotalRoom(maxPaths) {
+			maxPaths = p
+		} else if len(p) == len(maxPaths) && getTotalRoom(p) < getTotalRoom(maxPaths) {
 			maxPaths = p
 		}
 
